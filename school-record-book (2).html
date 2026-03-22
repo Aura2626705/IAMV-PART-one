@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>School Record Book System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --white: #ffffff;
+    --off-white: #f0f6ff;
+    --blue-50: #eff6ff;
+    --blue-100: #dbeafe;
+    --blue-200: #bfdbfe;
+    --blue-300: #93c5fd;
+    --blue-400: #60a5fa;
+    --blue-500: #3b82f6;
+    --blue-600: #2563eb;
+    --blue-700: #1d4ed8;
+    --blue-900: #1e3a8a;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1;
+    --gray-400: #94a3b8;
+    --gray-500: #64748b;
+    --gray-600: #475569;
+    --gray-700: #334155;
+    --gray-800: #1e293b;
+    --shadow-sm: 0 1px 3px rgba(37,99,235,0.08), 0 1px 2px rgba(37,99,235,0.04);
+    --shadow-md: 0 4px 16px rgba(37,99,235,0.10), 0 2px 6px rgba(37,99,235,0.06);
+    --shadow-lg: 0 10px 40px rgba(37,99,235,0.13), 0 4px 12px rgba(37,99,235,0.07);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --font-main: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-main);
+    background: var(--off-white);
+    color: var(--gray-700);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── HEADER ─── */
+  .app-header {
+    background: var(--white);
+    border-bottom: 1.5px solid var(--blue-100);
+    padding: 0 32px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  .app-header .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 20px;
+  }
+  .logo-text {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--blue-700);
+    letter-spacing: -0.5px;
+  }
+  .logo-text span { color: var(--blue-400); }
+  .header-time {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--gray-500);
+    background: var(--blue-50);
+    border: 1px solid var(--blue-100);
+    border-radius: 20px;
+    padding: 5px 14px;
+  }
+
+  /* ─── NAV TABS ─── */
+  .nav-bar {
+    background: var(--white);
+    border-bottom: 1.5px solid var(--blue-100);
+    display: flex;
+    align-items: center;
+    padding: 0 32px;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    display: flex; align-items: center; gap: 8px;
+    padding: 16px 20px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    background: none; border-top: none; border-left: none; border-right: none;
+    font-family: var(--font-main);
+  }
+  .nav-tab:hover { color: var(--blue-600); background: var(--blue-50); }
+  .nav-tab.active { color: var(--blue-600); border-bottom-color: var(--blue-500); }
+  .nav-tab .tab-icon { font-size: 16px; }
+  .badge {
+    background: var(--blue-500);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 20px;
+    padding: 1px 7px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  /* ─── MAIN ─── */
+  .main-content { flex: 1; padding: 28px 32px; max-width: 1400px; width: 100%; margin: 0 auto; }
+
+  /* ─── SECTIONS ─── */
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  .section-header {
+    margin-bottom: 24px;
+  }
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--blue-900);
+    letter-spacing: -0.5px;
+  }
+  .section-subtitle { font-size: 0.875rem; color: var(--gray-500); margin-top: 4px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--blue-100);
+    box-shadow: var(--shadow-sm);
+    padding: 28px;
+  }
+  .card + .card { margin-top: 20px; }
+
+  /* ─── FORM ─── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } .main-content { padding: 16px; } .nav-bar, .app-header { padding: 0 16px; } }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gray-600);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  input[type="text"], input[type="date"], select, textarea {
+    padding: 11px 14px;
+    border: 1.5px solid var(--blue-200);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-family: var(--font-main);
+    color: var(--gray-700);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    width: 100%;
+  }
+  input:focus, select:focus {
+    border-color: var(--blue-400);
+    box-shadow: 0 0 0 3px rgba(96,165,250,0.15);
+  }
+
+  .class-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .auto-capture-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--blue-50); border: 1px solid var(--blue-200);
+    border-radius: 20px; padding: 6px 14px;
+    font-size: 0.8rem; font-weight: 600; color: var(--blue-700);
+  }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue-500);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 22px;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem; font-weight: 700;
+    cursor: pointer; border: none;
+    font-family: var(--font-main);
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
+    color: white;
+    box-shadow: 0 3px 12px rgba(59,130,246,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(59,130,246,0.4); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-ghost {
+    background: var(--blue-50); color: var(--blue-700);
+    border: 1.5px solid var(--blue-200);
+  }
+  .btn-ghost:hover { background: var(--blue-100); }
+  .btn-danger { background: #fee2e2; color: #dc2626; border: 1.5px solid #fecaca; }
+  .btn-danger:hover { background: #fecaca; }
+  .btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+
+  .form-actions { margin-top: 24px; display: flex; gap: 12px; align-items: center; }
+
+  /* ─── TOAST ─── */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 10px; }
+  .toast {
+    background: var(--white);
+    border: 1.5px solid var(--blue-200);
+    border-left: 4px solid var(--blue-500);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    box-shadow: var(--shadow-lg);
+    font-size: 0.875rem; font-weight: 600;
+    color: var(--gray-700);
+    animation: slideIn 0.3s ease;
+    min-width: 260px;
+  }
+  .toast.success { border-left-color: #22c55e; }
+  .toast.error { border-left-color: #ef4444; }
+  @keyframes slideIn { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes slideOut { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(40px); } }
+
+  /* ─── TABLE ─── */
+  .filter-bar {
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+    margin-bottom: 20px; padding: 18px;
+    background: var(--blue-50);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--blue-100);
+  }
+  .filter-bar .form-group { min-width: 160px; flex: 1; }
+  .filter-bar label { color: var(--blue-700); }
+
+  .table-wrapper { overflow-x: auto; border-radius: var(--radius-sm); border: 1.5px solid var(--blue-100); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  thead { background: linear-gradient(135deg, var(--blue-600), var(--blue-700)); }
+  th {
+    padding: 13px 16px; text-align: left;
+    color: white; font-weight: 700;
+    font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--blue-50); transition: background 0.15s; }
+  tbody tr:hover { background: var(--blue-50); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 12px 16px; color: var(--gray-700); }
+  .class-chip {
+    display: inline-block;
+    background: var(--blue-100); color: var(--blue-700);
+    border-radius: 20px; padding: 2px 10px;
+    font-size: 0.78rem; font-weight: 700;
+  }
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--gray-400);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.9rem; }
+
+  .table-info { margin-bottom: 12px; font-size: 0.82rem; color: var(--gray-500); }
+  .table-info strong { color: var(--blue-600); }
+
+  /* ─── DASHBOARD ─── */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--white); border: 1.5px solid var(--blue-100);
+    border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow-sm);
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue-400), var(--blue-600));
+  }
+  .stat-label { font-size: 0.75rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .stat-value { font-size: 2rem; font-weight: 800; color: var(--blue-700); line-height: 1; }
+  .stat-sub { font-size: 0.78rem; color: var(--gray-400); margin-top: 6px; }
+
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+
+  .chart-card { background: var(--white); border: 1.5px solid var(--blue-100); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); }
+  .chart-title { font-size: 0.9rem; font-weight: 700; color: var(--blue-900); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .chart-container { position: relative; height: 240px; }
+
+  /* Grade bars */
+  .grade-bars { display: flex; flex-direction: column; gap: 12px; }
+  .grade-bar-row { display: flex; align-items: center; gap: 12px; }
+  .grade-label { font-size: 0.82rem; font-weight: 700; color: var(--blue-700); width: 70px; flex-shrink: 0; }
+  .grade-bar-track { flex: 1; height: 10px; background: var(--blue-50); border-radius: 99px; overflow: hidden; }
+  .grade-bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue-400), var(--blue-600)); border-radius: 99px; transition: width 0.6s cubic-bezier(.34,1.56,.64,1); }
+  .grade-count { font-size: 0.8rem; font-weight: 700; color: var(--gray-600); width: 28px; text-align: right; flex-shrink: 0; }
+
+  /* ─── CALCULATOR ─── */
+  .calc-layout { display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .calc-layout { grid-template-columns: 1fr; } }
+
+  .calculator {
+    background: var(--white);
+    border: 1.5px solid var(--blue-100);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+  .calc-display {
+    background: linear-gradient(135deg, var(--blue-700), var(--blue-900));
+    padding: 24px 20px 16px;
+    text-align: right;
+    min-height: 100px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .calc-expression { font-family: var(--font-mono); font-size: 0.85rem; color: var(--blue-300); min-height: 20px; word-break: break-all; }
+  .calc-result { font-family: var(--font-mono); font-size: 2.4rem; font-weight: 500; color: white; line-height: 1.1; word-break: break-all; }
+  .calc-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--blue-100); }
+  .calc-btn {
+    padding: 18px 8px;
+    font-size: 1rem; font-weight: 600;
+    border: none; cursor: pointer;
+    background: var(--white);
+    color: var(--gray-700);
+    font-family: var(--font-mono);
+    transition: all 0.12s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .calc-btn:hover { background: var(--blue-50); }
+  .calc-btn:active { background: var(--blue-100); transform: scale(0.96); }
+  .calc-btn.op { color: var(--blue-600); font-weight: 700; background: var(--blue-50); }
+  .calc-btn.op:hover { background: var(--blue-100); }
+  .calc-btn.equals { background: linear-gradient(135deg, var(--blue-500), var(--blue-600)); color: white; }
+  .calc-btn.equals:hover { background: linear-gradient(135deg, var(--blue-600), var(--blue-700)); }
+  .calc-btn.clear { color: #ef4444; background: #fff5f5; }
+  .calc-btn.clear:hover { background: #fee2e2; }
+  .calc-btn.span2 { grid-column: span 2; }
+
+  .calc-tools { display: flex; flex-direction: column; gap: 16px; }
+  .calc-tool-card {
+    background: var(--white); border: 1.5px solid var(--blue-100);
+    border-radius: var(--radius); padding: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .calc-tool-title { font-size: 0.9rem; font-weight: 700; color: var(--blue-900); margin-bottom: 14px; }
+  .tool-result {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: var(--blue-50); border-radius: var(--radius-sm);
+    font-family: var(--font-mono); font-size: 1.1rem;
+    font-weight: 600; color: var(--blue-700);
+    text-align: center; display: none;
+  }
+  .marks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  textarea.marks-input {
+    resize: vertical; min-height: 80px;
+    font-family: var(--font-mono); font-size: 0.85rem;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--white);
+    border-top: 1.5px solid var(--blue-100);
+    text-align: center;
+    padding: 16px;
+    font-size: 0.78rem;
+    color: var(--gray-400);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin-top: auto;
+  }
+  footer span { color: var(--blue-500); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--blue-50); }
+  ::-webkit-scrollbar-thumb { background: var(--blue-300); border-radius: 99px; }
+
+  /* delete btn */
+  .btn-del {
+    background: none; border: none; cursor: pointer;
+    color: #ef4444; font-size: 15px; padding: 4px 8px;
+    border-radius: 6px; transition: background 0.15s;
+  }
+  .btn-del:hover { background: #fee2e2; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-icon">📚</div>
+    <div class="logo-text">School <span>Record</span> Book</div>
+  </div>
+  <div class="header-time" id="live-clock">--:--:--</div>
+</header>
+
+<!-- ── NAV ── -->
+<nav class="nav-bar">
+  <button class="nav-tab active" onclick="switchTab('entry')" data-tab="entry">
+    <span class="tab-icon">✏️</span> Add Record
+  </button>
+  <button class="nav-tab" onclick="switchTab('records')" data-tab="records">
+    <span class="tab-icon">📋</span> View Records
+    <span class="badge" id="records-badge">0</span>
+  </button>
+  <button class="nav-tab" onclick="switchTab('dashboard')" data-tab="dashboard">
+    <span class="tab-icon">📊</span> Dashboard
+  </button>
+  <button class="nav-tab" onclick="switchTab('calculator')" data-tab="calculator">
+    <span class="tab-icon">🧮</span> Calculator
+  </button>
+</nav>
+
+<!-- ── MAIN ── -->
+<main class="main-content">
+
+  <!-- ── ADD RECORD ── -->
+  <section id="section-entry" class="section active">
+    <div class="section-header">
+      <div class="section-title">Add New Record</div>
+      <div class="section-subtitle">Fill in the lesson details below. Date & time are captured automatically on submission.</div>
+    </div>
+    <div class="card">
+      <form id="record-form" onsubmit="submitRecord(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" id="f-subject" placeholder="e.g., Mathematics" required />
+          </div>
+          <div class="form-group">
+            <label>Teacher Name</label>
+            <input type="text" id="f-teacher" placeholder="e.g., Mr. Silva" required />
+          </div>
+          <div class="form-group full">
+            <label>Topic Taught</label>
+            <input type="text" id="f-topic" placeholder="e.g., Quadratic Equations – Solving by Factoring" required />
+          </div>
+          <div class="form-group">
+            <label>Class</label>
+            <div class="class-row">
+              <select id="f-grade" required>
+                <option value="" disabled selected>Grade</option>
+                <option>6</option><option>7</option><option>8</option><option>9</option>
+                <option>10</option><option>11</option><option>12</option><option>13</option>
+              </select>
+              <select id="f-section" required>
+                <option value="" disabled selected>Section</option>
+                <option>A</option><option>B</option><option>C</option>
+                <option>D</option><option>E</option><option>F</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Date &amp; Time</label>
+            <div class="auto-capture-badge">
+              <div class="pulse-dot"></div>
+              Auto-captured on submit
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">✅ Save Record</button>
+          <button type="button" class="btn btn-ghost" onclick="resetForm()">🔄 Clear Form</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── VIEW RECORDS ── -->
+  <section id="section-records" class="section">
+    <div class="section-header">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div class="section-title">View Records</div>
+          <div class="section-subtitle">Browse, filter and manage all submitted lesson records.</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="confirmClearAll()">🗑️ Clear All</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="form-group">
+          <label>Filter by Date</label>
+          <input type="date" id="filter-date" onchange="applyFilters()" />
+        </div>
+        <div class="form-group">
+          <label>Filter by Grade</label>
+          <select id="filter-grade" onchange="applyFilters()">
+            <option value="">All Grades</option>
+            <option>6</option><option>7</option><option>8</option><option>9</option>
+            <option>10</option><option>11</option><option>12</option><option>13</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Filter by Section</label>
+          <select id="filter-section" onchange="applyFilters()">
+            <option value="">All Sections</option>
+            <option>A</option><option>B</option><option>C</option>
+            <option>D</option><option>E</option><option>F</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Search</label>
+          <input type="text" id="filter-search" placeholder="Subject / Teacher / Topic…" oninput="applyFilters()" />
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="clearFilters()">✖ Clear Filters</button>
+      </div>
+
+      <div class="table-info" id="table-info">Showing 0 records</div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Subject</th>
+              <th>Topic Taught</th>
+              <th>Teacher</th>
+              <th>Class</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="records-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── DASHBOARD ── -->
+  <section id="section-dashboard" class="section">
+    <div class="section-header">
+      <div class="section-title">Dashboard</div>
+      <div class="section-subtitle">Analytics overview of all recorded lesson data.</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">📚 Records by Grade</div>
+        <div id="grade-bars" class="grade-bars"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">📝 Top 5 Subjects</div>
+        <div class="chart-container"><canvas id="subject-chart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">👩‍🏫 Records by Section</div>
+        <div class="chart-container"><canvas id="section-chart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">📅 Records per Day (Last 7 Days)</div>
+        <div class="chart-container"><canvas id="daily-chart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CALCULATOR ── -->
+  <section id="section-calculator" class="section">
+    <div class="section-header">
+      <div class="section-title">Teacher's Calculator</div>
+      <div class="section-subtitle">Standard calculator + handy tools for marks and averages.</div>
+    </div>
+
+    <div class="calc-layout">
+      <!-- Standard Calc -->
+      <div class="calculator">
+        <div class="calc-display">
+          <div class="calc-expression" id="calc-expr"></div>
+          <div class="calc-result" id="calc-result">0</div>
+        </div>
+        <div class="calc-buttons">
+          <button class="calc-btn clear" onclick="calcClear()">C</button>
+          <button class="calc-btn op" onclick="calcSign()">±</button>
+          <button class="calc-btn op" onclick="calcPercent()">%</button>
+          <button class="calc-btn op" onclick="calcOp('/')">÷</button>
+
+          <button class="calc-btn" onclick="calcNum('7')">7</button>
+          <button class="calc-btn" onclick="calcNum('8')">8</button>
+          <button class="calc-btn" onclick="calcNum('9')">9</button>
+          <button class="calc-btn op" onclick="calcOp('*')">×</button>
+
+          <button class="calc-btn" onclick="calcNum('4')">4</button>
+          <button class="calc-btn" onclick="calcNum('5')">5</button>
+          <button class="calc-btn" onclick="calcNum('6')">6</button>
+          <button class="calc-btn op" onclick="calcOp('-')">−</button>
+
+          <button class="calc-btn" onclick="calcNum('1')">1</button>
+          <button class="calc-btn" onclick="calcNum('2')">2</button>
+          <button class="calc-btn" onclick="calcNum('3')">3</button>
+          <button class="calc-btn op" onclick="calcOp('+')">+</button>
+
+          <button class="calc-btn span2" onclick="calcNum('0')">0</button>
+          <button class="calc-btn" onclick="calcDot()">.</button>
+          <button class="calc-btn equals" onclick="calcEquals()">=</button>
+        </div>
+      </div>
+
+      <!-- Tools -->
+      <div class="calc-tools">
+        <!-- Average Calculator -->
+        <div class="calc-tool-card">
+          <div class="calc-tool-title">📊 Class Average Calculator</div>
+          <div class="form-group">
+            <label>Enter marks (comma or new-line separated)</label>
+            <textarea id="avg-input" class="marks-input" placeholder="e.g. 78, 92, 55, 88, 70"></textarea>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="calcAverage()">Calculate Average</button>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('avg-input').value=''; document.getElementById('avg-result').style.display='none';">Clear</button>
+          </div>
+          <div class="tool-result" id="avg-result"></div>
+        </div>
+
+        <!-- Grade Converter -->
+        <div class="calc-tool-card">
+          <div class="calc-tool-title">🎓 Marks → Grade Converter</div>
+          <div class="marks-grid">
+            <div class="form-group">
+              <label>Marks Obtained</label>
+              <input type="number" id="grade-marks" placeholder="e.g. 75" min="0" max="999" />
+            </div>
+            <div class="form-group">
+              <label>Total Marks</label>
+              <input type="number" id="grade-total" placeholder="e.g. 100" min="1" max="999" />
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="calcGrade()">Get Grade</button>
+          <div class="tool-result" id="grade-result"></div>
+        </div>
+
+        <!-- Percentage Calculator -->
+        <div class="calc-tool-card">
+          <div class="calc-tool-title">📐 Percentage Calculator</div>
+          <div class="marks-grid">
+            <div class="form-group">
+              <label>Value</label>
+              <input type="number" id="pct-val" placeholder="e.g. 45" />
+            </div>
+            <div class="form-group">
+              <label>Total</label>
+              <input type="number" id="pct-total" placeholder="e.g. 60" />
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="calcPercentage()">Calculate %</button>
+          <div class="tool-result" id="pct-result"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── FOOTER ── -->
+<footer>
+  Powered by <span>aura iot</span>
+</footer>
+
+<!-- ── TOAST CONTAINER ── -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+/* ════════════════════════════════════════════
+   DATA LAYER
+════════════════════════════════════════════ */
+const STORAGE_KEY = 'srbs_records_v1';
+
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+function saveRecords(records) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+
+/* ════════════════════════════════════════════
+   LIVE CLOCK
+════════════════════════════════════════════ */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('live-clock').textContent =
+    now.toLocaleTimeString('en-US', { hour12: false });
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+/* ════════════════════════════════════════════
+   TAB NAVIGATION
+════════════════════════════════════════════ */
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById(`section-${tab}`).classList.add('active');
+  if (tab === 'records') renderTable(getRecords());
+  if (tab === 'dashboard') renderDashboard();
+  updateBadge();
+}
+
+function updateBadge() {
+  document.getElementById('records-badge').textContent = getRecords().length;
+}
+
+/* ════════════════════════════════════════════
+   FORM SUBMISSION
+════════════════════════════════════════════ */
+function submitRecord(e) {
+  e.preventDefault();
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const date = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+  const record = {
+    id: Date.now(),
+    date, time,
+    subject: document.getElementById('f-subject').value.trim(),
+    topic:   document.getElementById('f-topic').value.trim(),
+    teacher: document.getElementById('f-teacher').value.trim(),
+    grade:   document.getElementById('f-grade').value,
+    section: document.getElementById('f-section').value,
+  };
+
+  const records = getRecords();
+  records.unshift(record);
+  saveRecords(records);
+  updateBadge();
+  showToast('✅ Record saved successfully!', 'success');
+  resetForm();
+}
+
+function resetForm() {
+  document.getElementById('record-form').reset();
+}
+
+/* ════════════════════════════════════════════
+   VIEW RECORDS
+════════════════════════════════════════════ */
+let filteredRecords = [];
+
+function renderTable(records) {
+  filteredRecords = records;
+  const tbody = document.getElementById('records-tbody');
+  document.getElementById('table-info').innerHTML =
+    `Showing <strong>${records.length}</strong> record${records.length !== 1 ? 's' : ''}`;
+
+  if (!records.length) {
+    tbody.innerHTML = `<tr><td colspan="8">
+      <div class="empty-state">
+        <div class="icon">📭</div>
+        <p>No records found. Try adjusting the filters or add a new record.</p>
+      </div>
+    </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = records.map((r, i) => `
+    <tr>
+      <td style="color:var(--gray-400);font-size:0.78rem;">${i + 1}</td>
+      <td>${formatDate(r.date)}</td>
+      <td style="font-family:var(--font-mono);font-size:0.82rem;">${r.time}</td>
+      <td><strong>${esc(r.subject)}</strong></td>
+      <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(r.topic)}">${esc(r.topic)}</td>
+      <td>${esc(r.teacher)}</td>
+      <td><span class="class-chip">Gr.${r.grade}${r.section}</span></td>
+      <td><button class="btn-del" title="Delete" onclick="deleteRecord(${r.id})">🗑️</button></td>
+    </tr>
+  `).join('');
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const [y, m, dd] = d.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${dd} ${months[parseInt(m)-1]} ${y}`;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function applyFilters() {
+  let records = getRecords();
+  const date    = document.getElementById('filter-date').value;
+  const grade   = document.getElementById('filter-grade').value;
+  const section = document.getElementById('filter-section').value;
+  const search  = document.getElementById('filter-search').value.toLowerCase();
+
+  if (date)    records = records.filter(r => r.date === date);
+  if (grade)   records = records.filter(r => r.grade === grade);
+  if (section) records = records.filter(r => r.section === section);
+  if (search)  records = records.filter(r =>
+    r.subject.toLowerCase().includes(search) ||
+    r.teacher.toLowerCase().includes(search) ||
+    r.topic.toLowerCase().includes(search)
+  );
+  renderTable(records);
+}
+
+function clearFilters() {
+  document.getElementById('filter-date').value = '';
+  document.getElementById('filter-grade').value = '';
+  document.getElementById('filter-section').value = '';
+  document.getElementById('filter-search').value = '';
+  renderTable(getRecords());
+}
+
+function deleteRecord(id) {
+  if (!confirm('Delete this record?')) return;
+  const records = getRecords().filter(r => r.id !== id);
+  saveRecords(records);
+  applyFilters();
+  updateBadge();
+  showToast('Record deleted.', 'error');
+}
+
+function confirmClearAll() {
+  if (!confirm('Are you sure you want to delete ALL records? This cannot be undone.')) return;
+  saveRecords([]);
+  applyFilters();
+  updateBadge();
+  showToast('All records cleared.', 'error');
+}
+
+/* ════════════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════════════ */
+let chartSubject, chartSection, chartDaily;
+
+function renderDashboard() {
+  const records = getRecords();
+  const grades = ['6','7','8','9','10','11','12','13'];
+  const sections = ['A','B','C','D','E','F'];
+
+  // Counts
+  const byGrade = {};
+  grades.forEach(g => byGrade[g] = 0);
+  const bySection = {};
+  sections.forEach(s => bySection[s] = 0);
+  const bySubject = {};
+
+  records.forEach(r => {
+    if (byGrade[r.grade] !== undefined) byGrade[r.grade]++;
+    if (bySection[r.section] !== undefined) bySection[r.section]++;
+    const sub = r.subject || 'Other';
+    bySubject[sub] = (bySubject[sub] || 0) + 1;
+  });
+
+  // Top subjects
+  const topSubjects = Object.entries(bySubject).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  // Unique teachers
+  const teachers = new Set(records.map(r => r.teacher)).size;
+  // Active classes
+  const classes = new Set(records.map(r => `${r.grade}${r.section}`)).size;
+
+  // Stats cards
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Records</div>
+      <div class="stat-value">${records.length}</div>
+      <div class="stat-sub">All entries</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Teachers</div>
+      <div class="stat-value">${teachers}</div>
+      <div class="stat-sub">Unique names</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Subjects</div>
+      <div class="stat-value">${Object.keys(bySubject).length}</div>
+      <div class="stat-sub">Distinct subjects</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active Classes</div>
+      <div class="stat-value">${classes}</div>
+      <div class="stat-sub">Grade + Section combos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Most Active Grade</div>
+      <div class="stat-value">Gr.${Object.entries(byGrade).sort((a,b)=>b[1]-a[1])[0]?.[0] || '—'}</div>
+      <div class="stat-sub">${Math.max(...Object.values(byGrade))} records</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Top Subject</div>
+      <div class="stat-value" style="font-size:1.1rem;padding-top:6px;">${topSubjects[0]?.[0] || '—'}</div>
+      <div class="stat-sub">${topSubjects[0]?.[1] || 0} entries</div>
+    </div>
+  `;
+
+  // Grade bars
+  const maxGrade = Math.max(...Object.values(byGrade), 1);
+  document.getElementById('grade-bars').innerHTML = grades.map(g => `
+    <div class="grade-bar-row">
+      <div class="grade-label">Grade ${g}</div>
+      <div class="grade-bar-track">
+        <div class="grade-bar-fill" style="width:${(byGrade[g]/maxGrade*100).toFixed(1)}%"></div>
+      </div>
+      <div class="grade-count">${byGrade[g]}</div>
+    </div>
+  `).join('');
+
+  // Colors
+  const blues = ['#2563eb','#3b82f6','#60a5fa','#93c5fd','#bfdbfe','#dbeafe'];
+
+  // Subject chart
+  if (chartSubject) chartSubject.destroy();
+  const ctxS = document.getElementById('subject-chart').getContext('2d');
+  chartSubject = new Chart(ctxS, {
+    type: 'doughnut',
+    data: {
+      labels: topSubjects.map(s => s[0]),
+      datasets: [{ data: topSubjects.map(s => s[1]), backgroundColor: blues, borderWidth: 0 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { family: 'Plus Jakarta Sans', size: 11 }, padding: 12, boxWidth: 12 } } }
+    }
+  });
+
+  // Section chart
+  if (chartSection) chartSection.destroy();
+  const ctxSec = document.getElementById('section-chart').getContext('2d');
+  chartSection = new Chart(ctxSec, {
+    type: 'bar',
+    data: {
+      labels: sections.map(s => 'Section ' + s),
+      datasets: [{ label: 'Records', data: sections.map(s => bySection[s]),
+        backgroundColor: '#bfdbfe', borderColor: '#3b82f6', borderWidth: 2, borderRadius: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'DM Mono' } }, grid: { color: '#eff6ff' } },
+        x: { ticks: { font: { family: 'Plus Jakarta Sans', size: 11 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Daily chart – last 7 days
+  const days = [];
+  const dayCounts = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    days.push(d.toLocaleDateString('en-US', { month:'short', day:'numeric' }));
+    dayCounts.push(records.filter(r => r.date === key).length);
+  }
+  if (chartDaily) chartDaily.destroy();
+  const ctxD = document.getElementById('daily-chart').getContext('2d');
+  chartDaily = new Chart(ctxD, {
+    type: 'line',
+    data: {
+      labels: days,
+      datasets: [{
+        label: 'Records', data: dayCounts,
+        fill: true,
+        backgroundColor: 'rgba(96,165,250,0.12)',
+        borderColor: '#3b82f6', borderWidth: 2.5,
+        pointBackgroundColor: '#2563eb', pointRadius: 5, pointHoverRadius: 7,
+        tension: 0.35
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'DM Mono' } }, grid: { color: '#eff6ff' } },
+        x: { ticks: { font: { family: 'Plus Jakarta Sans', size: 11 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+/* ════════════════════════════════════════════
+   CALCULATOR
+════════════════════════════════════════════ */
+let calcState = { display: '0', expression: '', operator: null, prev: null, fresh: true };
+
+function calcRefresh() {
+  document.getElementById('calc-result').textContent = calcState.display;
+  document.getElementById('calc-expr').textContent   = calcState.expression;
+}
+
+function calcNum(n) {
+  if (calcState.fresh) { calcState.display = n; calcState.fresh = false; }
+  else {
+    if (calcState.display === '0' && n !== '.') calcState.display = n;
+    else if (calcState.display.length < 12) calcState.display += n;
+  }
+  calcRefresh();
+}
+
+function calcDot() {
+  if (calcState.fresh) { calcState.display = '0.'; calcState.fresh = false; }
+  else if (!calcState.display.includes('.')) calcState.display += '.';
+  calcRefresh();
+}
+
+function calcOp(op) {
+  const val = parseFloat(calcState.display);
+  if (calcState.prev !== null && !calcState.fresh) {
+    calcState.prev = compute(calcState.prev, val, calcState.operator);
+    calcState.display = fmtNum(calcState.prev);
+  } else {
+    calcState.prev = val;
+  }
+  calcState.operator = op;
+  calcState.fresh = true;
+  const opSymbols = {'+':'+','−':'-','-':'−','*':'×','/':'÷'};
+  const sym = {'+':('+'),'*':('×'),'/':('÷'),'-':('−')}[op] || op;
+  calcState.expression = `${fmtNum(calcState.prev)} ${sym}`;
+  calcRefresh();
+}
+
+function calcEquals() {
+  if (calcState.prev === null || calcState.operator === null) return;
+  const val = parseFloat(calcState.display);
+  const sym = {'+':('+'),'*':('×'),'/':('÷'),'-':('−')}[calcState.operator] || calcState.operator;
+  calcState.expression = `${fmtNum(calcState.prev)} ${sym} ${fmtNum(val)} =`;
+  const result = compute(calcState.prev, val, calcState.operator);
+  calcState.display = fmtNum(result);
+  calcState.prev = null; calcState.operator = null; calcState.fresh = true;
+  calcRefresh();
+}
+
+function compute(a, b, op) {
+  if (op === '+') return a + b;
+  if (op === '-') return a - b;
+  if (op === '*') return a * b;
+  if (op === '/') return b !== 0 ? a / b : 0;
+  return b;
+}
+
+function fmtNum(n) {
+  if (isNaN(n) || !isFinite(n)) return 'Error';
+  const s = parseFloat(n.toFixed(8)).toString();
+  return s.length > 12 ? parseFloat(n.toPrecision(6)).toString() : s;
+}
+
+function calcClear() {
+  calcState = { display: '0', expression: '', operator: null, prev: null, fresh: true };
+  calcRefresh();
+}
+
+function calcSign() {
+  calcState.display = fmtNum(-parseFloat(calcState.display));
+  calcState.fresh = false;
+  calcRefresh();
+}
+
+function calcPercent() {
+  calcState.display = fmtNum(parseFloat(calcState.display) / 100);
+  calcState.fresh = false;
+  calcRefresh();
+}
+
+// Keyboard support for calculator
+document.addEventListener('keydown', e => {
+  const tab = document.querySelector('.nav-tab.active')?.dataset.tab;
+  if (tab !== 'calculator') return;
+  if ('0123456789'.includes(e.key)) calcNum(e.key);
+  else if (e.key === '.') calcDot();
+  else if (e.key === '+') calcOp('+');
+  else if (e.key === '-') calcOp('-');
+  else if (e.key === '*') calcOp('*');
+  else if (e.key === '/') { e.preventDefault(); calcOp('/'); }
+  else if (e.key === 'Enter' || e.key === '=') calcEquals();
+  else if (e.key === 'Backspace') {
+    if (!calcState.fresh && calcState.display.length > 1) {
+      calcState.display = calcState.display.slice(0,-1);
+      if (calcState.display === '-') calcState.display = '0';
+    } else { calcState.display = '0'; calcState.fresh = true; }
+    calcRefresh();
+  }
+  else if (e.key === 'Escape') calcClear();
+});
+
+/* ── Teacher Tools ── */
+function calcAverage() {
+  const raw = document.getElementById('avg-input').value;
+  const nums = raw.split(/[\s,\n]+/).map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+  if (!nums.length) { showToast('Please enter valid numbers.', 'error'); return; }
+  const avg = nums.reduce((a,b)=>a+b,0) / nums.length;
+  const min = Math.min(...nums); const max = Math.max(...nums);
+  document.getElementById('avg-result').style.display = 'block';
+  document.getElementById('avg-result').innerHTML =
+    `Avg: <strong>${avg.toFixed(2)}</strong> &nbsp;|&nbsp; Min: ${min} &nbsp;|&nbsp; Max: ${max} &nbsp;|&nbsp; Count: ${nums.length}`;
+}
+
+function calcGrade() {
+  const marks = parseFloat(document.getElementById('grade-marks').value);
+  const total = parseFloat(document.getElementById('grade-total').value);
+  if (isNaN(marks) || isNaN(total) || total <= 0) { showToast('Enter valid marks and total.', 'error'); return; }
+  const pct = (marks / total) * 100;
+  let grade;
+  if (pct >= 75) grade = 'A (Distinction)';
+  else if (pct >= 65) grade = 'B (Merit)';
+  else if (pct >= 55) grade = 'C (Credit)';
+  else if (pct >= 45) grade = 'S (Pass)';
+  else grade = 'F (Fail)';
+  const el = document.getElementById('grade-result');
+  el.style.display = 'block';
+  el.innerHTML = `${pct.toFixed(1)}% → <strong>${grade}</strong>`;
+}
+
+function calcPercentage() {
+  const val = parseFloat(document.getElementById('pct-val').value);
+  const total = parseFloat(document.getElementById('pct-total').value);
+  if (isNaN(val) || isNaN(total) || total <= 0) { showToast('Enter valid values.', 'error'); return; }
+  const pct = (val / total) * 100;
+  const el = document.getElementById('pct-result');
+  el.style.display = 'block';
+  el.innerHTML = `<strong>${pct.toFixed(2)}%</strong>`;
+}
+
+/* ════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════ */
+function showToast(msg, type = 'success') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.style.animation = 'slideOut 0.3s ease forwards';
+    setTimeout(() => t.remove(), 300);
+  }, 2800);
+}
+
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+updateBadge();
+</script>
+</body>
+</html>
